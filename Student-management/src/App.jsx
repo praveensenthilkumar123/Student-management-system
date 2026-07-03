@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import "./App.css";
 
 function App() {
-  const [studentId, setStudentId] = useState("");
+  const [studentId, setStudentId] = useState(""); 
   const [studentName, setStudentName] = useState("");
   const [department, setDepartment] = useState("");
   const [attendance, setAttendance] = useState("Present");
