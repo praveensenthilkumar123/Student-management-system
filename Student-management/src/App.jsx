@@ -1,174 +1,274 @@
 import React, { useState } from "react";
-import "./App.css";
 
 function App() {
-  const [studentId, setStudentId] = useState(""); 
-  const [studentName, setStudentName] = useState("");
-  const [department, setDepartment] = useState("");
-  const [attendance, setAttendance] = useState("Present");
-
   const [students, setStudents] = useState([]);
-
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
 
+  const [student, setStudent] = useState({
+    id: "",
+    name: "",
+    department: "",
+    attendance: "Present",
+  });
+
+  const styles = {
+    body: {
+      background: "#f4f6f9",
+      minHeight: "100vh",
+      padding: "30px",
+      fontFamily: "Arial",
+    },
+    container: {
+      maxWidth: "1100px",
+      margin: "auto",
+      background: "#fff",
+      padding: "30px",
+      borderRadius: "10px",
+      boxShadow: "0 0 10px rgba(0,0,0,0.2)",
+    },
+    title: {
+      textAlign: "center",
+      color: "#0d6efd",
+      marginBottom: "20px",
+    },
+    form: {
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))",
+      gap: "10px",
+      marginBottom: "20px",
+    },
+    input: {
+      padding: "10px",
+      borderRadius: "5px",
+      border: "1px solid #ccc",
+      fontSize: "15px",
+    },
+    button: {
+      background: "#0d6efd",
+      color: "#fff",
+      border: "none",
+      padding: "10px",
+      borderRadius: "5px",
+      cursor: "pointer",
+      fontWeight: "bold",
+    },
+    toolbar: {
+      display: "flex",
+      gap: "10px",
+      marginBottom: "20px",
+    },
+    table: {
+      width: "100%",
+      borderCollapse: "collapse",
+    },
+    th: {
+      background: "#0d6efd",
+      color: "white",
+      padding: "10px",
+    },
+    td: {
+      padding: "10px",
+      borderBottom: "1px solid #ddd",
+      textAlign: "center",
+    },
+    present: {
+      background: "green",
+      color: "white",
+      padding: "5px 10px",
+      borderRadius: "15px",
+    },
+    absent: {
+      background: "red",
+      color: "white",
+      padding: "5px 10px",
+      borderRadius: "15px",
+    },
+    delete: {
+      background: "crimson",
+      color: "white",
+      border: "none",
+      padding: "8px 12px",
+      borderRadius: "5px",
+      cursor: "pointer",
+    },
+  };
+
+  const handleChange = (e) => {
+    setStudent({
+      ...student,
+      [e.target.name]: e.target.value,
+    });
+  };
+
   const addStudent = () => {
-    if (
-      studentId.trim() === "" ||
-      studentName.trim() === "" ||
-      department.trim() === ""
-    ) {
+    if (!student.id || !student.name || !student.department) {
       alert("Please fill all fields");
       return;
     }
 
-    const newStudent = {
-      id: studentId,
-      name: studentName,
-      department,
-      attendance,
-    };
+    if (students.find((s) => s.id === student.id)) {
+      alert("Student ID already exists");
+      return;
+    }
 
-    setStudents([...students, newStudent]);
+    setStudents([...students, student]);
 
-    setStudentId("");
-    setStudentName("");
-    setDepartment("");
-    setAttendance("Present");
+    setStudent({
+      id: "",
+      name: "",
+      department: "",
+      attendance: "Present",
+    });
   };
 
   const deleteStudent = (id) => {
-    setStudents(students.filter((student) => student.id !== id));
+    setStudents(students.filter((s) => s.id !== id));
   };
 
-  const filteredStudents = students.filter((student) => {
-    const searchText = search.toLowerCase();
+  const filteredStudents = students.filter((s) => {
+    const text = search.toLowerCase();
 
-    const matchSearch =
-      student.id.toLowerCase().includes(searchText) ||
-      student.name.toLowerCase().includes(searchText) ||
-      student.department.toLowerCase().includes(searchText);
+    const searchMatch =
+      s.id.toLowerCase().includes(text) ||
+      s.name.toLowerCase().includes(text) ||
+      s.department.toLowerCase().includes(text);
 
-    const matchFilter =
-      filter === "All" || student.attendance === filter;
+    const filterMatch =
+      filter === "All" || s.attendance === filter;
 
-    return matchSearch && matchFilter;
+    return searchMatch && filterMatch;
   });
 
   return (
-    <div className="container">
+    <div style={styles.body}>
+      <div style={styles.container}>
 
-      <h1>Student Management System</h1>
+        <h1 style={styles.title}>🎓 Student Management System</h1>
 
-      <div className="form">
+        <div style={styles.form}>
 
-        <input
-          type="text"
-          placeholder="Student ID"
-          value={studentId}
-          onChange={(e) => setStudentId(e.target.value)}
-        />
+          <input
+            style={styles.input}
+            type="text"
+            name="id"
+            placeholder="Student ID"
+            value={student.id}
+            onChange={handleChange}
+          />
 
-        <input
-          type="text"
-          placeholder="Student Name"
-          value={studentName}
-          onChange={(e) => setStudentName(e.target.value)}
-        />
+          <input
+            style={styles.input}
+            type="text"
+            name="name"
+            placeholder="Student Name"
+            value={student.name}
+            onChange={handleChange}
+          />
 
-        <input
-          type="text"
-          placeholder="Department"
-          value={department}
-          onChange={(e) => setDepartment(e.target.value)}
-        />
+          <input
+            style={styles.input}
+            type="text"
+            name="department"
+            placeholder="Department"
+            value={student.department}
+            onChange={handleChange}
+          />
 
-        <select
-          value={attendance}
-          onChange={(e) => setAttendance(e.target.value)}
-        >
-          <option>Present</option>
-          <option>Absent</option>
-        </select>
+          <select
+            style={styles.input}
+            name="attendance"
+            value={student.attendance}
+            onChange={handleChange}
+          >
+            <option>Present</option>
+            <option>Absent</option>
+          </select>
 
-        <button onClick={addStudent}>
-          Add Student
-        </button>
+          <button style={styles.button} onClick={addStudent}>
+            Add Student
+          </button>
 
-      </div>
+        </div>
 
-      <div className="searchSection">
+        <div style={styles.toolbar}>
 
-        <input
-          type="text"
-          placeholder="Search by ID, Name or Department"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+          <input
+            style={{ ...styles.input, flex: 1 }}
+            type="text"
+            placeholder="Search ID, Name, Department"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
 
-        <select
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          <option>All</option>
-          <option>Present</option>
-          <option>Absent</option>
-        </select>
+          <select
+            style={styles.input}
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <option>All</option>
+            <option>Present</option>
+            <option>Absent</option>
+          </select>
 
-      </div>
+        </div>
 
-      <table>
+        <h3>Total Students : {filteredStudents.length}</h3>
 
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Department</th>
-            <th>Attendance</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          {filteredStudents.length === 0 ? (
+        <table style={styles.table}>
+          <thead>
             <tr>
-              <td colSpan="5">No Students Found</td>
+              <th style={styles.th}>Student ID</th>
+              <th style={styles.th}>Name</th>
+              <th style={styles.th}>Department</th>
+              <th style={styles.th}>Attendance</th>
+              <th style={styles.th}>Action</th>
             </tr>
-          ) : (
-            filteredStudents.map((student) => (
-              <tr key={student.id}>
-                <td>{student.id}</td>
-                <td>{student.name}</td>
-                <td>{student.department}</td>
-                <td>
-                  <span
-                    className={
-                      student.attendance === "Present"
-                        ? "present"
-                        : "absent"
-                    }
-                  >
-                    {student.attendance}
-                  </span>
-                </td>
+          </thead>
 
-                <td>
-                  <button
-                    className="deleteBtn"
-                    onClick={() => deleteStudent(student.id)}
-                  >
-                    Delete
-                  </button>
+          <tbody>
+
+            {filteredStudents.length === 0 ? (
+              <tr>
+                <td style={styles.td} colSpan="5">
+                  No Students Found
                 </td>
               </tr>
-            ))
-          )}
+            ) : (
+              filteredStudents.map((s) => (
+                <tr key={s.id}>
+                  <td style={styles.td}>{s.id}</td>
+                  <td style={styles.td}>{s.name}</td>
+                  <td style={styles.td}>{s.department}</td>
 
-        </tbody>
+                  <td style={styles.td}>
+                    <span
+                      style={
+                        s.attendance === "Present"
+                          ? styles.present
+                          : styles.absent
+                      }
+                    >
+                      {s.attendance}
+                    </span>
+                  </td>
 
-      </table>
+                  <td style={styles.td}>
+                    <button
+                      style={styles.delete}
+                      onClick={() => deleteStudent(s.id)}
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
 
+          </tbody>
+        </table>
+
+      </div>
     </div>
   );
 }
